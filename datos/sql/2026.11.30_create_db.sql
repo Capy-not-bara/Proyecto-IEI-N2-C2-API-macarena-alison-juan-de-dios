@@ -1,1 +1,1 @@
-create database if not exists `plataforma cusrsos online`;
+CREATE DATABASE IF NOT EXISTS `API plataforma cursos online`;
