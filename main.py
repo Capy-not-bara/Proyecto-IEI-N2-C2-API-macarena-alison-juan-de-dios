@@ -1,9 +1,3 @@
-import requests
-from auxiliares import url_posts
+from presentacion import cargar_menu_principal
 
-respuesta = requests.get(url_posts)
-if respuesta:
-    print(f'\n{respuesta.status_code}')
-    print(f'\n{respuesta.headers}')
-    print(f'\n{respuesta.content}')
-    print(f'\n{respuesta.json()}')
+cargar_menu_principal()

@@ -1,0 +1,1 @@
+from negocio.negocio_posts import obtener_posts, crear_post
