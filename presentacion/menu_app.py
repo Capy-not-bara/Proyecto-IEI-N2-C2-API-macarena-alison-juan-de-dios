@@ -18,7 +18,10 @@ def cargar_menu_principal():
     while True:
         for numero, opcion in menu_principal.items():
             print(f"{numero}. {opcion}")
-            opcion_principal = input(f"Seleccione una opción:[0-{len(menu_principal)-1}]: ")
+            try:
+                opcion_principal = int (input(f"Seleccione una opción:[0-{len(menu_principal)-1}]: "))
+            except ValueError:
+                print("Entrada inválida. Por favor, ingrese un número.")
 
         match opcion_principal:
             case '1':
@@ -45,8 +48,10 @@ def cargar_submenu(submenu):
     while True:
         for numero, opcion in submenu.items():
             print(f"[{numero}] {opcion}")
-
-        opcion_submenu = input(f"Seleccione una opción:[0-{len(submenu)-1}]: ")
+        try:
+            opcion_submenu = int (input(f"Seleccione una opción:[0-{len(submenu)-1}]: "))
+        except ValueError:
+            print("Entrada inválida. Por favor, ingrese un número.")
 
         match opcion_submenu:
             case '1':
