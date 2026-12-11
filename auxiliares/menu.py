@@ -1,10 +1,10 @@
 menu_principal={
-    '1':'Sub menú Posts',
-    '2':'Sub menú Comments',
-    '3':'Sub menú Albums',
-    '4':'Sub menú Photos',
-    '5':'Sub menú To Do´s',
-    '6':'Sub menú Users',
+    '1':'sub menu Posts',
+    '2':'sub menu Comments',
+    '3':'sub menu Albums',
+    '4':'sub menu Photos',
+    '5':'sub menu To Do´s',
+    '6':'sub menu Users',
     '0':'Salir' 
 }
 

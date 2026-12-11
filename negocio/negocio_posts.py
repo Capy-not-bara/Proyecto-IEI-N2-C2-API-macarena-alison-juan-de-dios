@@ -18,9 +18,9 @@ def obtener_posts():
 
         tabla_publicaciones = PrettyTable()
         tabla_publicaciones.field_names = ["ID", "User ID", "Title", "Body"]
-        tabla_publicaciones.max_width = {"id": 3, "userId": 3, "title": 30, "body": 30}
+        tabla_publicaciones._max_width = {"Id": 3, "Id Usuario": 3, 'Título':30}
         for pub in publicaciones:
-            tabla_publicaciones.add_row([pub["id"], pub["userId"], pub["title"], pub["body"]])
+            tabla_publicaciones.add_row([pub['id'], pub['userId'], pub['title'], pub['body']])
         print(tabla_publicaciones)
     else:
         print("su solicitud no se pudo procesar")
