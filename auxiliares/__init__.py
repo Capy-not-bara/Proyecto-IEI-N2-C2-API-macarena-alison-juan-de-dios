@@ -1,22 +1,14 @@
+"""Utilidades y constantes auxiliares compartidas por la aplicación."""
+
 from auxiliares.urls import(
-    url_albums,
-    url_comments,
-    url_photos,
-    url_posts,
-    url_todos,
-    url_users
+    posts_url,
+    comments_url,
+    albums_url,
+    photos_url,
+    todos_url,
+    users_url
 )
 
-from auxiliares.menu import(
-    menu_principal, 
-    menu_post, 
-    menu_comentario, 
-    menu_album, 
-    menu_foto, 
-    menu_todo, 
-    menu_usuario
+from auxiliares.menus import(
+    grupos
 )
-
-from auxiliares.info_app import(
-    nombre_app
-    )

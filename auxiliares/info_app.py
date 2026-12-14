@@ -1,1 +1,0 @@
-nombre_app = "Comunicacion con API"

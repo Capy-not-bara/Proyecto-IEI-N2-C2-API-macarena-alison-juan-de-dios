@@ -1,3 +1,5 @@
-from presentacion import cargar_menu_principal
+"""Punto de entrada de la aplicación JSONPlaceholder."""
 
-cargar_menu_principal()
+from presentacion import menu_principal
+
+menu_principal()
