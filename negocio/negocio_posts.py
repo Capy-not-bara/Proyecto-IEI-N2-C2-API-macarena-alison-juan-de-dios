@@ -1,9 +1,9 @@
 """Operaciones de negocio para el recurso posts de JSONPlaceholder."""
 
-import requests
 from prettytable import PrettyTable
 
 from auxiliares.urls import posts_url
+from negocio.cliente_http import leer_json_lista, leer_json_objeto, solicitar_api
 
 
 def _respuesta_exitosa(respuesta):
@@ -13,9 +13,15 @@ def _respuesta_exitosa(respuesta):
 
 def get_posts(tabla:PrettyTable):
     """Carga las publicaciones en la tabla recibida y la devuelve."""
-    respuesta = requests.get(posts_url)
+    respuesta = solicitar_api('GET', posts_url)
+    if respuesta is None:
+        return tabla
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
+        publicaciones = leer_json_lista(respuesta, 'obtener las publicaciones')
+        if publicaciones is None:
+            return tabla
+
         tabla.field_names = ['Id','Id Usuario','Título','Contenido']
         tabla.max_width = {
             'Id':10,
@@ -24,8 +30,13 @@ def get_posts(tabla:PrettyTable):
             'Contenido':100
         }
         
-        for post in respuesta.json():
-            tabla.add_row([post['id'], post['userId'], post['title'], post['body']])
+        for post in publicaciones:
+            tabla.add_row([
+                post.get('id', ''),
+                post.get('userId', ''),
+                post.get('title', ''),
+                post.get('body', ''),
+            ])
     elif _respuesta_exitosa(respuesta):
         print('La API no devolvió publicaciones.')
     else:
@@ -34,58 +45,70 @@ def get_posts(tabla:PrettyTable):
     return tabla
 
 
-def get_post_by_id(post_id):
+def get_post_by_id(id_post):
     """Obtiene y devuelve una publicación por su ID."""
-    respuesta = requests.get(f'{posts_url}/{post_id}')
+    respuesta = solicitar_api('GET', f'{posts_url}/{id_post}')
+    if respuesta is None:
+        return None
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
-        return respuesta.json()
+        return leer_json_objeto(respuesta, 'obtener la publicación')
     if _respuesta_exitosa(respuesta):
-        print(f'La API no devolvió la publicación {post_id}.')
+        print(f'La API no devolvió la publicación {id_post}.')
     else:
-        print(f'No se pudo obtener la publicación {post_id}.')
+        print(f'No se pudo obtener la publicación {id_post}.')
 
     return None
 
 
-def post_posts(userId, title, body):
+def post_posts(id_usuario, title, body):
     """Crea una publicación asociada al usuario indicado."""
     post = {
-        'userId':userId,
+        'userId': id_usuario,
         'title':title,
         'body':body
     }
-    respuesta = requests.post(posts_url,json=post)
+    respuesta = solicitar_api('POST', posts_url, json=post)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Publicación creada con éxito:')
         if respuesta.content:
-            print(f'Info de la publicación: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'crear la publicación')
+            if datos is not None:
+                print(f'Info de la publicación: {datos}')
     else:
         print('No se pudo crear la publicación.')
 
-def update_post(post_id, user_id, title, body):
+def update_post(id_post, id_usuario, title, body):
     """Actualiza los datos de una publicación existente."""
     post = {
-        'userId':user_id,
+        'userId': id_usuario,
         'title':title,
         'body':body
     }
-    respuesta = requests.put(f'{posts_url}/{post_id}', json=post)
+    respuesta = solicitar_api('PUT', f'{posts_url}/{id_post}', json=post)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Publicación actualizada con éxito:')
         if respuesta.content:
-            print(f'Info de la publicación: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'actualizar la publicación')
+            if datos is not None:
+                print(f'Info de la publicación: {datos}')
     else:
         print('No se pudo actualizar la publicación.')
 
-def delete_post(post_id):
+def delete_post(id_post):
     """Elimina la publicación indicada por su ID."""
-    respuesta = requests.delete(f'{posts_url}/{post_id}')
+    respuesta = solicitar_api('DELETE', f'{posts_url}/{id_post}')
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
-        print(f'Publicación {post_id} eliminada con éxito.')
+        print(f'Publicación {id_post} eliminada con éxito.')
     else:
         print('No se pudo eliminar la publicación.')
 

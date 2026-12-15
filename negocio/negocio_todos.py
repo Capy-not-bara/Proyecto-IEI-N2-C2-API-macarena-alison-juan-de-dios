@@ -1,9 +1,9 @@
 """Operaciones de negocio para el recurso todos de JSONPlaceholder."""
 
-import requests
 from prettytable import PrettyTable
 
 from auxiliares.urls import todos_url
+from negocio.cliente_http import leer_json_lista, leer_json_objeto, solicitar_api
 
 
 def _respuesta_exitosa(respuesta):
@@ -13,9 +13,15 @@ def _respuesta_exitosa(respuesta):
 
 def get_todos(tabla: PrettyTable):
     """Carga todas las tareas en la tabla recibida y la devuelve."""
-    respuesta = requests.get(todos_url)
+    respuesta = solicitar_api('GET', todos_url)
+    if respuesta is None:
+        return tabla
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
+        tareas = leer_json_lista(respuesta, 'obtener las tareas')
+        if tareas is None:
+            return tabla
+
         tabla.field_names = ['Id', 'Id Usuario', 'Título', 'Completada']
         tabla.max_width = {
             'Id': 10,
@@ -24,7 +30,7 @@ def get_todos(tabla: PrettyTable):
             'Completada': 12,
         }
 
-        for todo in respuesta.json():
+        for todo in tareas:
             tabla.add_row([
                 todo.get('id', ''),
                 todo.get('userId', ''),
@@ -39,59 +45,71 @@ def get_todos(tabla: PrettyTable):
     return tabla
 
 
-def get_todo_by_id(todo_id):
+def get_todo_by_id(id_todo):
     """Obtiene y devuelve una tarea por su ID."""
-    respuesta = requests.get(f'{todos_url}/{todo_id}')
+    respuesta = solicitar_api('GET', f'{todos_url}/{id_todo}')
+    if respuesta is None:
+        return None
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
-        return respuesta.json()
+        return leer_json_objeto(respuesta, 'obtener la tarea')
     if _respuesta_exitosa(respuesta):
-        print(f'La API no devolvió la tarea {todo_id}.')
+        print(f'La API no devolvió la tarea {id_todo}.')
     else:
-        print(f'No se pudo obtener la tarea {todo_id}.')
+        print(f'No se pudo obtener la tarea {id_todo}.')
 
     return None
 
 
-def post_todos(user_id, title, completed):
+def post_todos(id_usuario, title, completed):
     """Crea una tarea asociada al usuario indicado."""
     todo = {
-        'userId': user_id,
+        'userId': id_usuario,
         'title': title,
         'completed': completed,
     }
-    respuesta = requests.post(todos_url, json=todo)
+    respuesta = solicitar_api('POST', todos_url, json=todo)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Tarea creada con éxito:')
         if respuesta.content:
-            print(f'Info de la tarea: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'crear la tarea')
+            if datos is not None:
+                print(f'Info de la tarea: {datos}')
     else:
         print('No se pudo crear la tarea.')
 
 
-def update_todo(todo_id, user_id, title, completed):
+def update_todo(id_todo, id_usuario, title, completed):
     """Actualiza los datos de una tarea existente."""
     todo = {
-        'userId': user_id,
+        'userId': id_usuario,
         'title': title,
         'completed': completed,
     }
-    respuesta = requests.put(f'{todos_url}/{todo_id}', json=todo)
+    respuesta = solicitar_api('PUT', f'{todos_url}/{id_todo}', json=todo)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Tarea actualizada con éxito:')
         if respuesta.content:
-            print(f'Info de la tarea: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'actualizar la tarea')
+            if datos is not None:
+                print(f'Info de la tarea: {datos}')
     else:
         print('No se pudo actualizar la tarea.')
 
 
-def delete_todo(todo_id):
+def delete_todo(id_todo):
     """Elimina la tarea indicada."""
-    respuesta = requests.delete(f'{todos_url}/{todo_id}')
+    respuesta = solicitar_api('DELETE', f'{todos_url}/{id_todo}')
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
-        print(f'Tarea {todo_id} eliminada con éxito.')
+        print(f'Tarea {id_todo} eliminada con éxito.')
     else:
         print('No se pudo eliminar la tarea.')

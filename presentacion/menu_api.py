@@ -52,7 +52,7 @@ def menu_posts():
         "2": ("traer post por ID", obtener_post_por_id),
         "3": ("crear post", crear_post),
         "4": ("actualizar post", actualizar_post),
-        "5": ("borrrar post", eliminar_post),
+        "5": ("borrar post", eliminar_post),
     }
 
     while True:
@@ -73,11 +73,11 @@ def menu_posts():
 def menu_users():
     """Solicita y ejecuta una operación GET o CRUD para el grupo users."""
     acciones = {
-        "1": ("GET (todos)", obtener_users),
-        "2": ("GET por ID", obtener_user_por_id),
-        "3": ("POST", crear_user),
-        "4": ("PUT", actualizar_user),
-        "5": ("DELETE", eliminar_user),
+        "1": ("traer usuarios (todos)", obtener_users),
+        "2": ("traer usuario por ID", obtener_user_por_id),
+        "3": ("crear usuario", crear_user),
+        "4": ("actualizar usuario", actualizar_user),
+        "5": ("borrar usuario", eliminar_user),
     }
 
     while True:
@@ -115,44 +115,44 @@ def _menu_recurso(nombre, acciones):
 def menu_albums():
     """Solicita y ejecuta operaciones CRUD para el grupo albums."""
     _menu_recurso("albums", {
-        "1": ("GET (todos)", obtener_albums),
-        "2": ("GET por ID", obtener_album_por_id),
-        "3": ("POST", crear_album),
-        "4": ("PUT", actualizar_album),
-        "5": ("DELETE", eliminar_album),
+        "1": ("traer álbumes (todos)", obtener_albums),
+        "2": ("traer álbum por ID", obtener_album_por_id),
+        "3": ("crear álbum", crear_album),
+        "4": ("actualizar álbum", actualizar_album),
+        "5": ("borrar álbum", eliminar_album),
     })
 
 
 def menu_photos():
     """Solicita y ejecuta operaciones CRUD para el grupo photos."""
     _menu_recurso("photos", {
-        "1": ("GET (todas)", obtener_photos),
-        "2": ("GET por ID", obtener_photo_por_id),
-        "3": ("POST", crear_photo),
-        "4": ("PUT", actualizar_photo),
-        "5": ("DELETE", eliminar_photo),
+        "1": ("traer fotos (todas)", obtener_photos),
+        "2": ("traer foto por ID", obtener_photo_por_id),
+        "3": ("crear foto", crear_photo),
+        "4": ("actualizar foto", actualizar_photo),
+        "5": ("borrar foto", eliminar_photo),
     })
 
 
 def menu_todos():
     """Solicita y ejecuta operaciones CRUD para el grupo todos."""
     _menu_recurso("todos", {
-        "1": ("GET (todas)", obtener_todos),
-        "2": ("GET por ID", obtener_todo_por_id),
-        "3": ("POST", crear_todo),
-        "4": ("PUT", actualizar_todo),
-        "5": ("DELETE", eliminar_todo),
+        "1": ("traer tareas (todas)", obtener_todos),
+        "2": ("traer tarea por ID", obtener_todo_por_id),
+        "3": ("crear tarea", crear_todo),
+        "4": ("actualizar tarea", actualizar_todo),
+        "5": ("borrar tarea", eliminar_todo),
     })
 
 
 def menu_comments():
     """Solicita y ejecuta operaciones CRUD para el grupo comments."""
     _menu_recurso("comments", {
-        "1": ("GET (todos)", obtener_comments),
-        "2": ("GET por ID", obtener_comment_por_id),
-        "3": ("POST", crear_comment),
-        "4": ("PUT", actualizar_comment),
-        "5": ("DELETE", eliminar_comment),
+        "1": ("traer comentarios (todos)", obtener_comments),
+        "2": ("traer comentario por ID", obtener_comment_por_id),
+        "3": ("crear comentario", crear_comment),
+        "4": ("actualizar comentario", actualizar_comment),
+        "5": ("borrar comentario", eliminar_comment),
     })
 
 

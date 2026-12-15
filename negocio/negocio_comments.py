@@ -1,9 +1,9 @@
 """Operaciones de negocio para el recurso comments de JSONPlaceholder."""
 
-import requests
 from prettytable import PrettyTable
 
 from auxiliares.urls import comments_url
+from negocio.cliente_http import leer_json_lista, leer_json_objeto, solicitar_api
 
 
 def _respuesta_exitosa(respuesta):
@@ -13,9 +13,15 @@ def _respuesta_exitosa(respuesta):
 
 def get_comments(tabla: PrettyTable):
     """Carga todos los comentarios en la tabla recibida y la devuelve."""
-    respuesta = requests.get(comments_url)
+    respuesta = solicitar_api('GET', comments_url)
+    if respuesta is None:
+        return tabla
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
+        comentarios = leer_json_lista(respuesta, 'obtener los comentarios')
+        if comentarios is None:
+            return tabla
+
         tabla.field_names = ['Id', 'Id Publicación', 'Nombre', 'Email', 'Contenido']
         tabla.max_width = {
             'Id': 10,
@@ -25,7 +31,7 @@ def get_comments(tabla: PrettyTable):
             'Contenido': 100,
         }
 
-        for comment in respuesta.json():
+        for comment in comentarios:
             tabla.add_row([
                 comment.get('id', ''),
                 comment.get('postId', ''),
@@ -41,68 +47,80 @@ def get_comments(tabla: PrettyTable):
     return tabla
 
 
-def get_comment_by_id(comment_id):
+def get_comment_by_id(id_comment):
     """Obtiene y devuelve un comentario por su ID."""
-    respuesta = requests.get(f'{comments_url}/{comment_id}')
+    respuesta = solicitar_api('GET', f'{comments_url}/{id_comment}')
+    if respuesta is None:
+        return None
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
-        return respuesta.json()
+        return leer_json_objeto(respuesta, 'obtener el comentario')
     if _respuesta_exitosa(respuesta):
-        print(f'La API no devolvió el comentario {comment_id}.')
+        print(f'La API no devolvió el comentario {id_comment}.')
     else:
-        print(f'No se pudo obtener el comentario {comment_id}.')
+        print(f'No se pudo obtener el comentario {id_comment}.')
 
     return None
 
 
-def post_comments(post_id, name, email, body):
+def post_comments(id_post, name, email, body):
     """Crea un comentario asociado a una publicación."""
-    if isinstance(post_id, dict):
-        comment = dict(post_id)
+    if isinstance(id_post, dict):
+        comment = dict(id_post)
     else:
         comment = {
-            'postId': post_id,
+            'postId': id_post,
             'name': name,
             'email': email,
             'body': body,
         }
-    respuesta = requests.post(comments_url, json=comment)
+    respuesta = solicitar_api('POST', comments_url, json=comment)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Comentario creado con éxito:')
         if respuesta.content:
-            print(f'Info del comentario: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'crear el comentario')
+            if datos is not None:
+                print(f'Info del comentario: {datos}')
     else:
         print('No se pudo crear el comentario.')
 
 
-def update_comment(comment_id, post_id, name, email, body):
+def update_comment(id_comment, id_post, name, email, body):
     """Actualiza los datos de un comentario existente."""
-    if isinstance(post_id, dict):
-        comment = dict(post_id)
+    if isinstance(id_post, dict):
+        comment = dict(id_post)
     else:
         comment = {
-            'postId': post_id,
+            'postId': id_post,
             'name': name,
             'email': email,
             'body': body,
         }
-    respuesta = requests.put(f'{comments_url}/{comment_id}', json=comment)
+    respuesta = solicitar_api('PUT', f'{comments_url}/{id_comment}', json=comment)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Comentario actualizado con éxito:')
         if respuesta.content:
-            print(f'Info del comentario: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'actualizar el comentario')
+            if datos is not None:
+                print(f'Info del comentario: {datos}')
     else:
         print('No se pudo actualizar el comentario.')
 
 
-def delete_comment(comment_id):
+def delete_comment(id_comment):
     """Elimina el comentario indicado."""
-    respuesta = requests.delete(f'{comments_url}/{comment_id}')
+    respuesta = solicitar_api('DELETE', f'{comments_url}/{id_comment}')
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
-        print(f'Comentario {comment_id} eliminado con éxito.')
+        print(f'Comentario {id_comment} eliminado con éxito.')
     else:
         print('No se pudo eliminar el comentario.')
 

@@ -1,6 +1,7 @@
 
 from prettytable import PrettyTable, HRuleStyle
 
+from auxiliares.validaciones import id_post_rango, id_usuario_rango
 from negocio import get_posts, get_post_by_id, post_posts, update_post, delete_post
 
 
@@ -15,9 +16,15 @@ def _solicitar_entero(mensaje):
 def _solicitar_id_post():
     while True:
         id_post = _solicitar_entero('Ingrese ID de la publicación [1-100]: ')
-        if 1 <= id_post <= 100:
+        if id_post_rango(id_post):
             return id_post
-        print('El ID de la publicación debe estar entre 1 y 100.')
+
+
+def _solicitar_id_usuario():
+    while True:
+        id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
+        if id_usuario_rango(id_usuario):
+            return id_usuario
 
 
 def obtener_posts():
@@ -41,22 +48,38 @@ def obtener_post_por_id():
 
 
 def crear_post():
-    id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
-    titulo = input('Título de la Publicación: ')
-    contenido = input('Contenido de la Publicación: ')
+    id_usuario = _solicitar_id_usuario()
+    while True:
+        titulo = input('Título de la Publicación: ').strip()
+        if titulo:
+            break
+        print('El título no puede estar vacío.')
+    while True:
+        contenido = input('Contenido de la Publicación: ').strip()
+        if contenido:
+            break
+        print('El contenido no puede estar vacío.')
     
     post_posts(id_usuario,titulo,contenido)
 
 
 def actualizar_post():
     id_post = _solicitar_id_post()
-    id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
-    titulo = input('Nuevo título de la Publicación: ')
-    contenido = input('Nuevo contenido de la Publicación: ')
+    id_usuario = _solicitar_id_usuario()
+    while True:
+        titulo = input('Nuevo título de la Publicación: ').strip()
+        if titulo:
+            break
+        print('El título no puede estar vacío.')
+    while True:
+        contenido = input('Nuevo contenido de la Publicación: ').strip()
+        if contenido:
+            break
+        print('El contenido no puede estar vacío.')
 
     update_post(id_post, id_usuario, titulo, contenido)
 
 
 def eliminar_post():
-    id_post = _solicitar_entero('Ingrese ID de la publicación: ')
+    id_post = _solicitar_id_post()
     delete_post(id_post)

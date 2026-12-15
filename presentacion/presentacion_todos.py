@@ -2,6 +2,7 @@
 
 from prettytable import HRuleStyle, PrettyTable
 
+from auxiliares.validaciones import id_todos_rango, id_usuario_rango
 from negocio import (
     get_todos,
     get_todo_by_id,
@@ -21,18 +22,16 @@ def _solicitar_entero(mensaje):
 
 def _solicitar_id_tarea():
     while True:
-        todo_id = _solicitar_entero('Ingrese ID de la tarea [1-200]: ')
-        if 1 <= todo_id <= 200:
-            return todo_id
-        print('El ID de la tarea debe estar entre 1 y 200.')
+        id_todo = _solicitar_entero('Ingrese ID de la tarea [1-200]: ')
+        if id_todos_rango(id_todo):
+            return id_todo
 
 
 def _solicitar_id_usuario():
     while True:
-        user_id = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
-        if 1 <= user_id <= 10:
-            return user_id
-        print('El ID de usuario debe estar entre 1 y 10.')
+        id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
+        if id_usuario_rango(id_usuario):
+            return id_usuario
 
 
 def _solicitar_completada():
@@ -46,10 +45,14 @@ def _solicitar_completada():
 
 
 def _solicitar_datos_tarea():
-    user_id = _solicitar_id_usuario()
-    title = input('Título de la tarea: ').strip()
+    id_usuario = _solicitar_id_usuario()
+    while True:
+        title = input('Título de la tarea: ').strip()
+        if title:
+            break
+        print('El título no puede estar vacío.')
     completed = _solicitar_completada()
-    return user_id, title, completed
+    return id_usuario, title, completed
 
 
 def obtener_todos():
@@ -59,8 +62,8 @@ def obtener_todos():
 
 
 def obtener_todo_por_id():
-    todo_id = _solicitar_id_tarea()
-    todo = get_todo_by_id(todo_id)
+    id_todo = _solicitar_id_tarea()
+    todo = get_todo_by_id(id_todo)
     if todo is None:
         return
 
@@ -80,8 +83,8 @@ def crear_todo():
 
 
 def actualizar_todo():
-    todo_id = _solicitar_id_tarea()
-    update_todo(todo_id, *_solicitar_datos_tarea())
+    id_todo = _solicitar_id_tarea()
+    update_todo(id_todo, *_solicitar_datos_tarea())
 
 
 def eliminar_todo():

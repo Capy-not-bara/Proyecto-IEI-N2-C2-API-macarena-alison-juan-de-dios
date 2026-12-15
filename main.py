@@ -2,4 +2,7 @@
 
 from presentacion import menu_principal
 
-menu_principal()
+try:
+    menu_principal()
+except (EOFError, KeyboardInterrupt):
+    print("\nSaliendo del programa.")

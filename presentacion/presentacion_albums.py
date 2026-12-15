@@ -2,6 +2,7 @@
 
 from prettytable import HRuleStyle, PrettyTable
 
+from auxiliares.validaciones import id_album_rango, id_usuario_rango
 from negocio import (
     get_albums,
     get_album_by_id,
@@ -21,24 +22,26 @@ def _solicitar_entero(mensaje):
 
 def _solicitar_id_album():
     while True:
-        album_id = _solicitar_entero('Ingrese ID del álbum [1-100]: ')
-        if 1 <= album_id <= 100:
-            return album_id
-        print('El ID del álbum debe estar entre 1 y 100.')
+        id_album = _solicitar_entero('Ingrese ID del álbum [1-100]: ')
+        if id_album_rango(id_album):
+            return id_album
 
 
 def _solicitar_id_usuario():
     while True:
-        user_id = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
-        if 1 <= user_id <= 10:
-            return user_id
-        print('El ID de usuario debe estar entre 1 y 10.')
+        id_usuario = _solicitar_entero('Ingrese ID de usuario [1-10]: ')
+        if id_usuario_rango(id_usuario):
+            return id_usuario
 
 
 def _solicitar_datos_album():
-    user_id = _solicitar_id_usuario()
-    title = input('Título del álbum: ').strip()
-    return user_id, title
+    id_usuario = _solicitar_id_usuario()
+    while True:
+        title = input('Título del álbum: ').strip()
+        if title:
+            break
+        print('El título no puede estar vacío.')
+    return id_usuario, title
 
 
 def obtener_albums():
@@ -48,8 +51,8 @@ def obtener_albums():
 
 
 def obtener_album_por_id():
-    album_id = _solicitar_id_album()
-    album = get_album_by_id(album_id)
+    id_album = _solicitar_id_album()
+    album = get_album_by_id(id_album)
     if album is None:
         return
 
@@ -68,8 +71,8 @@ def crear_album():
 
 
 def actualizar_album():
-    album_id = _solicitar_id_album()
-    update_album(album_id, *_solicitar_datos_album())
+    id_album = _solicitar_id_album()
+    update_album(id_album, *_solicitar_datos_album())
 
 
 def eliminar_album():

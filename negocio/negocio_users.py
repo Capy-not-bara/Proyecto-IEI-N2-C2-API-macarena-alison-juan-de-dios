@@ -1,9 +1,9 @@
 """Operaciones de negocio para el recurso users de JSONPlaceholder."""
 
-import requests
 from prettytable import PrettyTable
 
 from auxiliares.urls import users_url
+from negocio.cliente_http import leer_json_lista, leer_json_objeto, solicitar_api
 
 
 def _respuesta_exitosa(respuesta):
@@ -38,9 +38,15 @@ def _formatear_empresa(company):
 
 def get_users(tabla: PrettyTable):
     """Carga todos los usuarios en la tabla recibida y la devuelve."""
-    respuesta = requests.get(users_url)
+    respuesta = solicitar_api('GET', users_url)
+    if respuesta is None:
+        return tabla
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
+        usuarios = leer_json_lista(respuesta, 'obtener los usuarios')
+        if usuarios is None:
+            return tabla
+
         tabla.field_names = [
             'Id',
             'Nombre',
@@ -62,7 +68,7 @@ def get_users(tabla: PrettyTable):
             'Empresa': 40,
         }
 
-        for user in respuesta.json():
+        for user in usuarios:
             tabla.add_row([
                 user.get('id', ''),
                 user.get('name', ''),
@@ -81,16 +87,18 @@ def get_users(tabla: PrettyTable):
     return tabla
 
 
-def get_user_by_id(user_id):
+def get_user_by_id(id_usuario):
     """Obtiene y devuelve un usuario por su ID."""
-    respuesta = requests.get(f'{users_url}/{user_id}')
+    respuesta = solicitar_api('GET', f'{users_url}/{id_usuario}')
+    if respuesta is None:
+        return None
 
     if _respuesta_exitosa(respuesta) and respuesta.content:
-        return respuesta.json()
+        return leer_json_objeto(respuesta, 'obtener el usuario')
     if _respuesta_exitosa(respuesta):
-        print(f'La API no devolvió el usuario {user_id}.')
+        print(f'La API no devolvió el usuario {id_usuario}.')
     else:
-        print(f'No se pudo obtener el usuario {user_id}.')
+        print(f'No se pudo obtener el usuario {id_usuario}.')
 
     return None
 
@@ -109,17 +117,21 @@ def post_users(name, username='', email='', address=None, phone='', website='', 
             'website': website,
             'company': company or {},
         }
-    respuesta = requests.post(users_url, json=user)
+    respuesta = solicitar_api('POST', users_url, json=user)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Usuario creado con éxito:')
         if respuesta.content:
-            print(f'Info del usuario: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'crear el usuario')
+            if datos is not None:
+                print(f'Info del usuario: {datos}')
     else:
         print('No se pudo crear el usuario.')
 
 
-def update_user(user_id, name, username='', email='', address=None, phone='', website='', company=None):
+def update_user(id_usuario, name, username='', email='', address=None, phone='', website='', company=None):
     """Actualiza los datos de un usuario existente."""
     if isinstance(name, dict):
         user = dict(name)
@@ -133,22 +145,28 @@ def update_user(user_id, name, username='', email='', address=None, phone='', we
             'website': website,
             'company': company or {},
         }
-    respuesta = requests.put(f'{users_url}/{user_id}', json=user)
+    respuesta = solicitar_api('PUT', f'{users_url}/{id_usuario}', json=user)
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
         print('Usuario actualizado con éxito:')
         if respuesta.content:
-            print(f'Info del usuario: {respuesta.json()}')
+            datos = leer_json_objeto(respuesta, 'actualizar el usuario')
+            if datos is not None:
+                print(f'Info del usuario: {datos}')
     else:
         print('No se pudo actualizar el usuario.')
 
 
-def delete_user(user_id):
+def delete_user(id_usuario):
     """Elimina el usuario indicado por su ID."""
-    respuesta = requests.delete(f'{users_url}/{user_id}')
+    respuesta = solicitar_api('DELETE', f'{users_url}/{id_usuario}')
+    if respuesta is None:
+        return
 
     if _respuesta_exitosa(respuesta):
-        print(f'Usuario {user_id} eliminado con éxito.')
+        print(f'Usuario {id_usuario} eliminado con éxito.')
     else:
         print('No se pudo eliminar el usuario.')
 

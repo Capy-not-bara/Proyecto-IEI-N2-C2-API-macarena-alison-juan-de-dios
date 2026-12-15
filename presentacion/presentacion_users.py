@@ -1,7 +1,10 @@
 """Interacción y presentación del recurso users."""
 
+import re
+
 from prettytable import PrettyTable, HRuleStyle
 
+from auxiliares.validaciones import id_usuario_rango
 from negocio import (
     get_users,
     get_user_by_id,
@@ -22,26 +25,88 @@ def _solicitar_entero(mensaje):
 def _solicitar_id_usuario():
     while True:
         id_usuario = _solicitar_entero('Ingrese ID del usuario [1-10]: ')
-        if 1 <= id_usuario <= 10:
+        if id_usuario_rango(id_usuario):
             return id_usuario
-        print('El ID del usuario debe estar entre 1 y 10.')
 
 
 def _solicitar_usuario():
-    nombre = input('Nombre: ').strip()
-    username = input('Nombre de usuario: ').strip()
-    email = input('Email: ').strip()
+    while True:
+        nombre = input('Nombre: ').strip()
+        if nombre and all(
+            caracter.isalpha() or caracter.isspace() or caracter in ".-'"
+            for caracter in nombre
+        ):
+            break
+        print('Ingrese un nombre válido sin números.')
 
-    calle = input('Calle: ').strip()
-    suite = input('Suite: ').strip()
-    ciudad = input('Ciudad: ').strip()
-    codigo_postal = input('Código postal: ').strip()
+    while True:
+        username = input('Nombre de usuario: ').strip()
+        if username and all(
+            caracter.isalnum() or caracter in "._-"
+            for caracter in username
+        ):
+            break
+        print('El nombre de usuario solo puede contener letras, números, puntos, guiones bajos y guiones.')
 
-    telefono = input('Teléfono: ').strip()
-    sitio_web = input('Sitio web: ').strip()
-    empresa = input('Nombre de la empresa: ').strip()
-    eslogan = input('Eslogan de la empresa: ').strip()
-    sector = input('Sector de la empresa: ').strip()
+    while True:
+        email = input('Email: ').strip()
+        if re.fullmatch(r'[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}', email):
+            break
+        print('Ingrese un email válido.')
+
+    while True:
+        calle = input('Calle: ').strip()
+        if calle:
+            break
+        print('La calle no puede estar vacía.')
+
+    while True:
+        suite = input('Suite: ').strip()
+        if suite:
+            break
+        print('La suite no puede estar vacía.')
+
+    while True:
+        ciudad = input('Ciudad: ').strip()
+        if ciudad:
+            break
+        print('La ciudad no puede estar vacía.')
+
+    while True:
+        codigo_postal = input('Código postal: ').strip()
+        if re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9 -]{2,11}', codigo_postal):
+            break
+        print('Ingrese un código postal válido.')
+
+    while True:
+        telefono = input('Teléfono: ').strip()
+        if re.fullmatch(r'\+?[0-9(). -]{7,20}', telefono):
+            break
+        print('Ingrese un teléfono válido con al menos 7 dígitos.')
+
+    while True:
+        sitio_web = input('Sitio web: ').strip()
+        if re.fullmatch(r'https?://[A-Za-z0-9.-]+(?:/[A-Za-z0-9._~:/?#[\]@!$&\'()*+,;=%-]*)?', sitio_web, re.IGNORECASE):
+            break
+        print('Ingrese una URL válida que comience con http:// o https://.')
+
+    while True:
+        empresa = input('Nombre de la empresa: ').strip()
+        if empresa:
+            break
+        print('El nombre de la empresa no puede estar vacío.')
+
+    while True:
+        eslogan = input('Eslogan de la empresa: ').strip()
+        if eslogan:
+            break
+        print('El eslogan no puede estar vacío.')
+
+    while True:
+        sector = input('Sector de la empresa: ').strip()
+        if sector:
+            break
+        print('El sector no puede estar vacío.')
 
     address = {
         'street': calle,
