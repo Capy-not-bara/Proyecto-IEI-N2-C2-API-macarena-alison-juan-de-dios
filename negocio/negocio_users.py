@@ -22,6 +22,11 @@ def _formatear_direccion(address):
         address.get('city'),
         address.get('zipcode'),
     ]
+    geo = address.get('geo')
+    if isinstance(geo, dict) and (
+        geo.get('lat') is not None or geo.get('lng') is not None
+    ):
+        partes.append(f"Geo: {geo.get('lat', '')}, {geo.get('lng', '')}")
     return ', '.join(str(parte) for parte in partes if parte)
 
 

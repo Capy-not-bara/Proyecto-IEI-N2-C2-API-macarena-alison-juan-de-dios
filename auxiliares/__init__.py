@@ -12,3 +12,12 @@ from auxiliares.urls import(
 from auxiliares.menus import(
     grupos
 )
+
+from auxiliares.validaciones import(
+    id_album_rango,
+    id_usuario_rango,
+    id_comentario_rango,
+    id_photo_rango,
+    id_post_rango,
+    id_todos_rango
+)

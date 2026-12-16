@@ -4,7 +4,7 @@ import re
 
 from prettytable import HRuleStyle, PrettyTable
 
-from auxiliares.validaciones import id_comentario_rango, id_post_rango
+from auxiliares import id_comentario_rango, id_post_rango
 from negocio import (
     get_comments,
     get_comment_by_id,

@@ -4,7 +4,7 @@ import re
 
 from prettytable import HRuleStyle, PrettyTable
 
-from auxiliares.validaciones import id_album_rango, id_photo_rango
+from auxiliares import id_album_rango, id_photo_rango
 from negocio import (
     get_photos,
     get_photo_by_id,

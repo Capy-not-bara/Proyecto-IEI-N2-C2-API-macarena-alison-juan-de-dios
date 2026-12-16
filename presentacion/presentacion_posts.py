@@ -1,7 +1,7 @@
 
 from prettytable import PrettyTable, HRuleStyle
 
-from auxiliares.validaciones import id_post_rango, id_usuario_rango
+from auxiliares import id_post_rango, id_usuario_rango
 from negocio import get_posts, get_post_by_id, post_posts, update_post, delete_post
 
 

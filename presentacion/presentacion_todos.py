@@ -2,7 +2,7 @@
 
 from prettytable import HRuleStyle, PrettyTable
 
-from auxiliares.validaciones import id_todos_rango, id_usuario_rango
+from auxiliares import id_todos_rango, id_usuario_rango
 from negocio import (
     get_todos,
     get_todo_by_id,

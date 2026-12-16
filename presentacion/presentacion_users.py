@@ -4,7 +4,7 @@ import re
 
 from prettytable import PrettyTable, HRuleStyle
 
-from auxiliares.validaciones import id_usuario_rango
+from auxiliares import id_usuario_rango
 from negocio import (
     get_users,
     get_user_by_id,
@@ -20,6 +20,22 @@ def _solicitar_entero(mensaje):
             return int(input(mensaje))
         except ValueError:
             print('Ingrese un número entero válido.')
+
+
+def _solicitar_coordenada(mensaje, limite_inferior, limite_superior):
+    while True:
+        coordenada = input(mensaje).strip()
+        try:
+            valor = float(coordenada)
+        except ValueError:
+            print('Ingrese una coordenada numérica válida.')
+            continue
+        if limite_inferior <= valor <= limite_superior:
+            return coordenada
+        print(
+            f'Ingrese una coordenada entre '
+            f'{limite_inferior} y {limite_superior}.'
+        )
 
 
 def _solicitar_id_usuario():
@@ -78,17 +94,31 @@ def _solicitar_usuario():
             break
         print('Ingrese un código postal válido.')
 
+    latitud = _solicitar_coordenada('Latitud [-90, 90]: ', -90, 90)
+    longitud = _solicitar_coordenada('Longitud [-180, 180]: ', -180, 180)
+
     while True:
         telefono = input('Teléfono: ').strip()
-        if re.fullmatch(r'\+?[0-9(). -]{7,20}', telefono):
+        formato_telefono = re.fullmatch(
+            r'\+?([0-9(). -]{7,20})(?:\s*[xX]\s*\d{1,10})?',
+            telefono,
+        )
+        if formato_telefono and sum(
+            caracter.isdigit() for caracter in formato_telefono.group(1)
+        ) >= 7:
             break
         print('Ingrese un teléfono válido con al menos 7 dígitos.')
 
     while True:
         sitio_web = input('Sitio web: ').strip()
-        if re.fullmatch(r'https?://[A-Za-z0-9.-]+(?:/[A-Za-z0-9._~:/?#[\]@!$&\'()*+,;=%-]*)?', sitio_web, re.IGNORECASE):
+        if re.fullmatch(
+            r'(?:https?://)?[A-Za-z0-9.-]+\.[A-Za-z]{2,}'
+            r'(?:/[A-Za-z0-9._~:/?#[\]@!$&\'()*+,;=%-]*)?',
+            sitio_web,
+            re.IGNORECASE,
+        ):
             break
-        print('Ingrese una URL válida que comience con http:// o https://.')
+        print('Ingrese un sitio web válido, por ejemplo hildegard.org.')
 
     while True:
         empresa = input('Nombre de la empresa: ').strip()
@@ -113,6 +143,10 @@ def _solicitar_usuario():
         'suite': suite,
         'city': ciudad,
         'zipcode': codigo_postal,
+        'geo': {
+            'lat': latitud,
+            'lng': longitud,
+        },
     }
     company = {
         'name': empresa,
@@ -133,6 +167,11 @@ def _formatear_direccion(address):
         address.get('city'),
         address.get('zipcode'),
     ]
+    geo = address.get('geo')
+    if isinstance(geo, dict) and (
+        geo.get('lat') is not None or geo.get('lng') is not None
+    ):
+        partes.append(f"Geo: {geo.get('lat', '')}, {geo.get('lng', '')}")
     return ', '.join(str(parte) for parte in partes if parte)
 
 

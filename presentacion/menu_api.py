@@ -1,5 +1,7 @@
 """Menús para seleccionar grupos de datos y operaciones de JSONPlaceholder."""
 
+import re
+
 from auxiliares import grupos
 from presentacion.presentacion_posts import (
     obtener_posts,
@@ -62,12 +64,13 @@ def menu_posts():
         print("6. Volver al menú principal")
 
         seleccion = input("Seleccione una operación [1-6]: ").strip()
+        if not re.fullmatch(r'[1-6]', seleccion):
+            print("Opción no válida. Intente nuevamente.")
+            continue
         if seleccion == "6":
             return
         if seleccion in acciones:
             acciones[seleccion][1]()
-        else:
-            print("Opción no válida. Intente nuevamente.")
 
 
 def menu_users():
@@ -87,12 +90,13 @@ def menu_users():
         print("6. Volver al menú principal")
 
         seleccion = input("Seleccione una operación [1-6]: ").strip()
+        if not re.fullmatch(r'[1-6]', seleccion):
+            print("Opción no válida. Intente nuevamente.")
+            continue
         if seleccion == "6":
             return
         if seleccion in acciones:
             acciones[seleccion][1]()
-        else:
-            print("Opción no válida. Intente nuevamente.")
 
 
 def _menu_recurso(nombre, acciones):
@@ -104,12 +108,13 @@ def _menu_recurso(nombre, acciones):
         print("6. Volver al menú principal")
 
         seleccion = input("Seleccione una operación [1-6]: ").strip()
+        if not re.fullmatch(r'[1-6]', seleccion):
+            print("Opción no válida. Intente nuevamente.")
+            continue
         if seleccion == "6":
             return
         if seleccion in acciones:
             acciones[seleccion][1]()
-        else:
-            print("Opción no válida. Intente nuevamente.")
 
 
 def menu_albums():
@@ -162,8 +167,15 @@ def menu_principal():
         print("\n=== Menú principal ===")
         for opcion, grupo in grupos.items():
             print(f"{opcion}. {grupo}")
+        print("7. Cerrar programa")
 
-        seleccion = input("Seleccione el grupo de datos [1-6]: ").strip()
+        seleccion = input("Seleccione una opción [1-7]: ").strip()
+        if not re.fullmatch(r'[1-7]', seleccion):
+            print("Opción no válida. Intente nuevamente.")
+            continue
+        if seleccion == "7":
+            print("Saliendo del programa.")
+            return
         if seleccion in grupos:
             grupo = grupos[seleccion]
             print(f"Grupo seleccionado: {grupo}")

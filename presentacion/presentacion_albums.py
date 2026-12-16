@@ -2,7 +2,7 @@
 
 from prettytable import HRuleStyle, PrettyTable
 
-from auxiliares.validaciones import id_album_rango, id_usuario_rango
+from auxiliares import id_album_rango, id_usuario_rango
 from negocio import (
     get_albums,
     get_album_by_id,
